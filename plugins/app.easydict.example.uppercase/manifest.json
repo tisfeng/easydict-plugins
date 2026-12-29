@@ -1,0 +1,21 @@
+{
+  "$schema": "../../schema/manifest.schema.json",
+  "manifestVersion": 1,
+  "apiVersion": 1,
+  "id": "app.easydict.example.uppercase",
+  "name": "Uppercase Example",
+  "version": "1.0.0",
+  "description": "Minimal offline example plugin that converts input text to uppercase.",
+  "author": "Easydict",
+  "main": "main.js",
+  "services": [
+    {
+      "id": "uppercase",
+      "name": "Uppercase",
+      "capabilities": [
+        "translate"
+      ]
+    }
+  ],
+  "actions": []
+}

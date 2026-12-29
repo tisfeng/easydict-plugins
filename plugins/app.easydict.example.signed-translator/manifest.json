@@ -1,0 +1,59 @@
+{
+  "$schema": "../../schema/manifest.schema.json",
+  "manifestVersion": 1,
+  "apiVersion": 1,
+  "id": "app.easydict.example.signed-translator",
+  "name": "Signed Translator Example",
+  "version": "1.0.0",
+  "description": "Example signature-based translation plugin using host-side HMAC-SHA256 signing with a Keychain secret reference.",
+  "author": "Easydict",
+  "main": "main.js",
+  "permissions": {
+    "network": [
+      {
+        "scope": "public-https",
+        "origin": "https://api.example.com",
+        "methods": [
+          "POST"
+        ],
+        "paths": [
+          "/v1/signed-translate"
+        ],
+        "reason": "Send signed translation requests to the example API."
+      }
+    ],
+    "secrets": {
+      "signing": [
+        "hmac-sha256"
+      ]
+    }
+  },
+  "services": [
+    {
+      "id": "signed-translator",
+      "name": "Signed Translator",
+      "capabilities": [
+        "translate"
+      ]
+    }
+  ],
+  "actions": [],
+  "options": [
+    {
+      "key": "appId",
+      "type": "text",
+      "title": "App ID",
+      "description": "Public application identifier issued by the translation provider.",
+      "required": true,
+      "placeholder": "app_123456"
+    },
+    {
+      "key": "apiSecret",
+      "type": "secret",
+      "title": "API Secret",
+      "description": "Stored in macOS Keychain and used exclusively via host-side HMAC-SHA256 signing.",
+      "required": true,
+      "placeholder": "Enter signing secret"
+    }
+  ]
+}

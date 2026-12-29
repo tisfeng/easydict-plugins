@@ -1,0 +1,55 @@
+{
+  "$schema": "../../schema/manifest.schema.json",
+  "manifestVersion": 1,
+  "apiVersion": 1,
+  "id": "app.easydict.example.local-llm",
+  "name": "Local LLM Streaming Example",
+  "version": "1.0.0",
+  "description": "Example loopback streaming translation plugin connecting to a local Ollama server at 127.0.0.1:11434.",
+  "author": "Easydict",
+  "main": "main.js",
+  "permissions": {
+    "network": [
+      {
+        "scope": "loopback",
+        "origin": "http://127.0.0.1:11434",
+        "methods": [
+          "POST"
+        ],
+        "paths": [
+          "/api/generate"
+        ],
+        "reason": "Stream translations from a local Ollama LLM server running on this Mac."
+      }
+    ]
+  },
+  "services": [
+    {
+      "id": "local-llm",
+      "name": "Local LLM",
+      "capabilities": [
+        "translate"
+      ],
+      "streaming": true
+    }
+  ],
+  "actions": [],
+  "options": [
+    {
+      "key": "model",
+      "type": "text",
+      "title": "Model Name",
+      "description": "Ollama model identifier installed locally.",
+      "required": true,
+      "default": "qwen2.5:7b",
+      "placeholder": "qwen2.5:7b"
+    },
+    {
+      "key": "systemPrompt",
+      "type": "textarea",
+      "title": "System Prompt",
+      "description": "Optional system instruction guiding translation style.",
+      "default": "Translate accurately and concisely. Return only the translated text."
+    }
+  ]
+}

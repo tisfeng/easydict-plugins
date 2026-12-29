@@ -1,0 +1,72 @@
+{
+  "$schema": "../../schema/manifest.schema.json",
+  "manifestVersion": 1,
+  "apiVersion": 1,
+  "id": "app.easydict.example.custom-translator",
+  "name": "Custom Translator Example",
+  "version": "1.0.0",
+  "description": "Example HTTPS translation plugin using host-injected Bearer auth, options, and error handling.",
+  "author": "Easydict",
+  "main": "main.js",
+  "permissions": {
+    "network": [
+      {
+        "scope": "public-https",
+        "origin": "https://api.example.com",
+        "methods": [
+          "POST"
+        ],
+        "paths": [
+          "/v1/translate"
+        ],
+        "reason": "Send text to the custom translation API."
+      }
+    ]
+  },
+  "services": [
+    {
+      "id": "custom-translator",
+      "name": "Custom Translator",
+      "capabilities": [
+        "translate"
+      ]
+    }
+  ],
+  "actions": [],
+  "options": [
+    {
+      "key": "apiKey",
+      "type": "secret",
+      "title": "API Key",
+      "description": "Stored securely in macOS Keychain and injected as a Bearer token by Easydict.",
+      "required": true,
+      "placeholder": "sk-..."
+    },
+    {
+      "key": "tone",
+      "type": "select",
+      "title": "Tone",
+      "default": "neutral",
+      "options": [
+        {
+          "value": "neutral",
+          "label": "Neutral"
+        },
+        {
+          "value": "formal",
+          "label": "Formal"
+        },
+        {
+          "value": "casual",
+          "label": "Casual"
+        }
+      ]
+    },
+    {
+      "key": "preserveFormatting",
+      "type": "boolean",
+      "title": "Preserve Formatting",
+      "default": true
+    }
+  ]
+}

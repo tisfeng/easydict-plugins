@@ -1,0 +1,31 @@
+name: PR Plugin Check
+
+on:
+  pull_request:
+    paths:
+      - "plugins/**"
+      - "scripts/**"
+      - "schema/**"
+      - ".github/workflows/pr-check.yml"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate all plugins
+        run: |
+          for dir in plugins/*/; do
+            echo "Validating ${dir}"
+            python3 scripts/easydict-plugin.py validate "${dir}"
+          done
+
+      - name: Verify registry build
+        run: python3 scripts/build-registry.py --check

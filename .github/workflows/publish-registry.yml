@@ -1,0 +1,41 @@
+name: Publish Plugin Registry
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "plugins/**"
+      - "scripts/build-registry.py"
+      - "scripts/easydict-plugin.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build packages and registry
+        run: python3 scripts/build-registry.py
+
+      - name: Commit updated packages and registry
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add packages/ registry/registry.json
+          if git diff --cached --quiet; then
+            echo "No registry or package changes to commit."
+          else
+            git commit -m "chore(registry): rebuild packages and registry.json"
+            git push
+          fi

@@ -1,0 +1,50 @@
+{
+  "$schema": "../../schema/manifest.schema.json",
+  "manifestVersion": 1,
+  "apiVersion": 1,
+  "id": "app.easydict.example.dictionary",
+  "name": "Structured Dictionary Example",
+  "version": "1.0.0",
+  "description": "Example dictionary plugin returning phonetics, part-of-speech definitions, and word forms.",
+  "author": "Easydict",
+  "main": "main.js",
+  "permissions": {
+    "network": [
+      {
+        "scope": "public-https",
+        "origin": "https://api.dictionaryapi.dev",
+        "methods": [
+          "GET"
+        ],
+        "paths": [
+          "/api/v2/entries/"
+        ],
+        "reason": "Fetch English word definitions and phonetics."
+      }
+    ]
+  },
+  "services": [
+    {
+      "id": "example-dictionary",
+      "name": "Example Dictionary",
+      "capabilities": [
+        "dictionary"
+      ],
+      "supportedLanguages": [
+        "en"
+      ]
+    }
+  ],
+  "actions": [],
+  "options": [
+    {
+      "key": "maxExamples",
+      "type": "number",
+      "title": "Max Examples per Definition",
+      "default": 2,
+      "min": 0,
+      "max": 5,
+      "step": 1
+    }
+  ]
+}
