@@ -11,17 +11,6 @@
  * - No Node.js built-ins (`fs`, `path`, `os`, `child_process`, `http`, `https`, `crypto`, `Buffer`, `process`, `require`)
  * - No arbitrary filesystem access, shell execution, or direct socket connections
  * - No access to Easydict built-in service credentials or Easydict's own Vapor HTTP server port
- *
- * Bob Plugin Compatibility Notes (`.bobplugin` migration):
- * - Easydict provides a compatibility layer / migration path for common Bob plugin concepts:
- *   - Bob `$http.request` / `$http.streamRequest` -> `fetch(url, init)` / `easydict.http.stream(url, init)`
- *   - Bob `$option` -> `easydict.options` (secrets are stored in macOS Keychain; use `fetch` `auth` or `easydict.crypto` `{ secretRef }`)
- *   - Bob `$log` -> `easydict.log`
- *   - Bob `$data` -> `easydict.storage` (requires `permissions.storage: true`)
- *   - Bob `translate(query, completion)` callback -> `async function translate(query)` returning `PluginTranslationResult`
- *     (or `async function* translate(query)` yielding `PluginStreamChunk` for streaming)
- * - All migrated/adapted Bob plugins remain strictly subject to Easydict's manifest network allowlists,
- *   redirect re-validation, Keychain secret isolation, and hard blocking of Easydict's Vapor server port.
  */
 
 // ============================================================================
