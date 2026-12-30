@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-30T17:00:33Z",
+  "updatedAt": "2026-12-30T17:01:31Z",
   "plugins": [
     {
       "id": "app.easydict.example.custom-translator",
@@ -18,7 +18,7 @@
         "translate"
       ],
       "downloadURL": "https://raw.githubusercontent.com/tisfeng/easydict-plugins/main/packages/app.easydict.example.custom-translator-1.0.0.edictplugin",
-      "sha256": "a232a9abd2e4350841796bc4eff47d30ed3883a6c8469442918272189813f113",
+      "sha256": "468e53365fad1e9e6ee382c0d2e357ae91431445838309256a4e2a271f65b4ec",
       "homepage": "https://github.com/tisfeng/easydict-plugins/tree/main/plugins/app.easydict.example.custom-translator",
       "permissionsSummary": {
         "network": [
@@ -44,7 +44,7 @@
         "dictionary"
       ],
       "downloadURL": "https://raw.githubusercontent.com/tisfeng/easydict-plugins/main/packages/app.easydict.example.dictionary-1.0.0.edictplugin",
-      "sha256": "bf57c320d5336bb8ff36e6c46da17cb55b65587ddf5a547e97f40b5bf0e70e38",
+      "sha256": "52fd5a1647854a48bb8eb702b8a1c50fb4294134f021d14ec0574f03b0f42a4c",
       "homepage": "https://github.com/tisfeng/easydict-plugins/tree/main/plugins/app.easydict.example.dictionary",
       "permissionsSummary": {
         "network": [
@@ -72,7 +72,7 @@
         "streaming"
       ],
       "downloadURL": "https://raw.githubusercontent.com/tisfeng/easydict-plugins/main/packages/app.easydict.example.local-llm-1.0.0.edictplugin",
-      "sha256": "3ad8de087281872534a445df253ae6c770860f65c536b302188e9ab07051a5d6",
+      "sha256": "43e7da3c315b42ba24acd1da60ab8a2e4fb951398565d36cc9acaa32f6e01645",
       "homepage": "https://github.com/tisfeng/easydict-plugins/tree/main/plugins/app.easydict.example.local-llm",
       "permissionsSummary": {
         "network": [
@@ -98,7 +98,7 @@
         "translate"
       ],
       "downloadURL": "https://raw.githubusercontent.com/tisfeng/easydict-plugins/main/packages/app.easydict.example.signed-translator-1.0.0.edictplugin",
-      "sha256": "39312a2b99510428f09d433634d435171d65e2c2174e87e49b869bbab060934d",
+      "sha256": "da8a5c5905d1c1a17ef1db743ea2c34f7b2c397e90da2df0bf7dfd78d7ac699b",
       "homepage": "https://github.com/tisfeng/easydict-plugins/tree/main/plugins/app.easydict.example.signed-translator",
       "permissionsSummary": {
         "network": [
@@ -125,7 +125,7 @@
         "translate"
       ],
       "downloadURL": "https://raw.githubusercontent.com/tisfeng/easydict-plugins/main/packages/app.easydict.example.uppercase-1.0.0.edictplugin",
-      "sha256": "f806c3dfee81c0ac33f7403ff2c83fb0f7f8866dc19b2bbeb8b2b9ddb23ee9f1",
+      "sha256": "c751c99422388f94960b1c4103a23f07021fe13294cb29354c7edc5cce8a3077",
       "homepage": "https://github.com/tisfeng/easydict-plugins/tree/main/plugins/app.easydict.example.uppercase",
       "permissionsSummary": {
         "network": [],
@@ -150,7 +150,7 @@
         "action"
       ],
       "downloadURL": "https://raw.githubusercontent.com/tisfeng/easydict-plugins/main/packages/app.easydict.example.vocabulary-action-1.0.0.edictplugin",
-      "sha256": "2cf0310acc7a550c3ad4d950a6d48925adb7210739aaca88c29483731316f113",
+      "sha256": "eced832df17a5fd95dced046307c6cf966b8beaa1c09db7de859a15dd8304bc0",
       "homepage": "https://github.com/tisfeng/easydict-plugins/tree/main/plugins/app.easydict.example.vocabulary-action",
       "permissionsSummary": {
         "network": [],
