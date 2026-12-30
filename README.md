@@ -1,5 +1,7 @@
 # Easydict Plugins Registry
 
+English | [简体中文](./README_CN.md)
+
 Official and community plugin registry for [Easydict](https://github.com/tisfeng/Easydict).
 
 ## Repository Structure
