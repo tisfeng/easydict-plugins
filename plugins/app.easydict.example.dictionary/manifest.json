@@ -9,19 +9,7 @@
   "author": "Easydict",
   "main": "main.js",
   "permissions": {
-    "network": [
-      {
-        "scope": "public-https",
-        "origin": "https://api.dictionaryapi.dev",
-        "methods": [
-          "GET"
-        ],
-        "paths": [
-          "/api/v2/entries/"
-        ],
-        "reason": "Fetch English word definitions and phonetics."
-      }
-    ]
+    "network": true
   },
   "services": [
     {

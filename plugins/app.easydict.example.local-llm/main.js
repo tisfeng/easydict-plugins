@@ -1,6 +1,23 @@
-/// <reference path="../../easydict.d.ts" />
+/// <reference path="../../schema/easydict.d.ts" />
+
+const DEFAULT_BASE_URL = "http://127.0.0.1:11434";
+
+/**
+ * Normalize and validate a user-configured HTTP/HTTPS Ollama server URL.
+ * @param {string | undefined} raw
+ * @returns {string}
+ */
+function resolveBaseUrl(raw) {
+  const value = (raw?.trim() || DEFAULT_BASE_URL).replace(/\/+$/, "");
+  const parsed = new URL(value);
+  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+    throw new Error("Server Base URL must use http:// or https://.");
+  }
+  return value;
+}
 
 async function* translate(query) {
+  const baseUrl = resolveBaseUrl(easydict.options.getString("baseUrl"));
   const model = easydict.options.getString("model")?.trim() || "qwen2.5:7b";
   const systemPrompt =
     easydict.options.getString("systemPrompt")?.trim() ||
@@ -8,7 +25,7 @@ async function* translate(query) {
 
   const prompt = `Translate the following text from ${query.from} to ${query.to}:\n\n${query.text}`;
 
-  const stream = easydict.http.stream("http://127.0.0.1:11434/api/generate", {
+  const stream = easydict.http.stream(`${baseUrl}/api/generate`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

@@ -1,4 +1,4 @@
-/// <reference path="../../easydict.d.ts" />
+/// <reference path="../../schema/easydict.d.ts" />
 
 async function translate(query) {
   return {

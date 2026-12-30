@@ -1,10 +1,27 @@
-/// <reference path="../../easydict.d.ts" />
+/// <reference path="../../schema/easydict.d.ts" />
+
+const DEFAULT_BASE_URL = "https://api.example.com";
+
+/**
+ * Normalize and validate a user-configured HTTP/HTTPS base URL.
+ * @param {string | undefined} raw
+ * @returns {string}
+ */
+function resolveBaseUrl(raw) {
+  const value = (raw?.trim() || DEFAULT_BASE_URL).replace(/\/+$/, "");
+  const parsed = new URL(value);
+  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+    throw new Error("API Base URL must use http:// or https://.");
+  }
+  return value;
+}
 
 async function translate(query) {
+  const baseUrl = resolveBaseUrl(easydict.options.getString("baseUrl"));
   const tone = easydict.options.getString("tone") || "neutral";
   const preserveFormatting = easydict.options.getBoolean("preserveFormatting") !== false;
 
-  const response = await fetch("https://api.example.com/v1/translate", {
+  const response = await fetch(`${baseUrl}/v1/translate`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

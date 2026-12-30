@@ -5,23 +5,11 @@
   "id": "app.easydict.example.custom-translator",
   "name": "Custom Translator Example",
   "version": "1.0.0",
-  "description": "Example HTTPS translation plugin using host-injected Bearer auth, options, and error handling.",
+  "description": "Example HTTP/HTTPS translation plugin using a customizable Base URL, host-injected Bearer auth, options, and error handling.",
   "author": "Easydict",
   "main": "main.js",
   "permissions": {
-    "network": [
-      {
-        "scope": "public-https",
-        "origin": "https://api.example.com",
-        "methods": [
-          "POST"
-        ],
-        "paths": [
-          "/v1/translate"
-        ],
-        "reason": "Send text to the custom translation API."
-      }
-    ]
+    "network": true
   },
   "services": [
     {
@@ -34,6 +22,14 @@
   ],
   "actions": [],
   "options": [
+    {
+      "key": "baseUrl",
+      "type": "text",
+      "title": "API Base URL",
+      "description": "Custom API or relay server base URL (e.g. https://api.example.com or a self-hosted proxy).",
+      "default": "https://api.example.com",
+      "placeholder": "https://api.example.com"
+    },
     {
       "key": "apiKey",
       "type": "secret",

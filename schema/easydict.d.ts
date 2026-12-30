@@ -258,7 +258,7 @@ export type PluginFetchAuth =
     };
 
 export interface PluginFetchInit {
-  /** HTTP method (must match manifest `permissions.network`). Defaults to `"GET"`. */
+  /** HTTP method (requires `permissions.network: true` in manifest). Defaults to `"GET"`. */
   method?: PluginHTTPMethod;
   /** Plain key-value HTTP headers. */
   headers?: Record<string, string>;
@@ -300,7 +300,7 @@ export interface PluginResponse {
 
 /**
  * Host-proxied streaming HTTP client (`easydict.http`).
- * Subject to the same `permissions.network` allowlist, redirect re-validation,
+ * Subject to the same `permissions.network` policy, redirect re-validation,
  * `VaporServer` hard block, and cancellation rules as `fetch()`.
  */
 export interface EasydictHTTP {
@@ -514,7 +514,7 @@ declare global {
 
   /**
    * Controlled host-proxied fetch.
-   * Enforces manifest origin/method/path allowlist, redirect re-validation,
+   * Requires `permissions.network: true`, enforces redirect re-validation,
    * 5 MB response cap, and strictly blocks Easydict's own Vapor HTTP server port.
    */
   function fetch(url: string, init?: PluginFetchInit): Promise<PluginResponse>;

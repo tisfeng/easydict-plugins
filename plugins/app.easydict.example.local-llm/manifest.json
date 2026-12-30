@@ -5,23 +5,11 @@
   "id": "app.easydict.example.local-llm",
   "name": "Local LLM Streaming Example",
   "version": "1.0.0",
-  "description": "Example loopback streaming translation plugin connecting to a local Ollama server at 127.0.0.1:11434.",
+  "description": "Example streaming translation plugin connecting to a customizable Ollama server URL (local loopback, LAN, or remote HTTPS endpoint).",
   "author": "Easydict",
   "main": "main.js",
   "permissions": {
-    "network": [
-      {
-        "scope": "loopback",
-        "origin": "http://127.0.0.1:11434",
-        "methods": [
-          "POST"
-        ],
-        "paths": [
-          "/api/generate"
-        ],
-        "reason": "Stream translations from a local Ollama LLM server running on this Mac."
-      }
-    ]
+    "network": true
   },
   "services": [
     {
@@ -36,10 +24,18 @@
   "actions": [],
   "options": [
     {
+      "key": "baseUrl",
+      "type": "text",
+      "title": "Server Base URL",
+      "description": "Ollama server base URL (e.g. http://127.0.0.1:11434, a LAN address, or a remote HTTPS endpoint).",
+      "default": "http://127.0.0.1:11434",
+      "placeholder": "http://127.0.0.1:11434"
+    },
+    {
       "key": "model",
       "type": "text",
       "title": "Model Name",
-      "description": "Ollama model identifier installed locally.",
+      "description": "Ollama model identifier.",
       "required": true,
       "default": "qwen2.5:7b",
       "placeholder": "qwen2.5:7b"

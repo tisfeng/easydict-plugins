@@ -9,19 +9,7 @@
   "author": "Easydict",
   "main": "main.js",
   "permissions": {
-    "network": [
-      {
-        "scope": "public-https",
-        "origin": "https://api.example.com",
-        "methods": [
-          "POST"
-        ],
-        "paths": [
-          "/v1/signed-translate"
-        ],
-        "reason": "Send signed translation requests to the example API."
-      }
-    ],
+    "network": true,
     "secrets": {
       "signing": [
         "hmac-sha256"

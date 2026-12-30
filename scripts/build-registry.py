@@ -89,13 +89,10 @@ def derive_tags(manifest: dict[str, Any], capabilities: list[str], network_origi
 
 def extract_permissions_summary(manifest: dict[str, Any]) -> dict[str, Any]:
     permissions = manifest.get("permissions") or {}
-    network_rules = permissions.get("network") or []
-    origins: list[str] = []
-    for rule in network_rules:
-        if isinstance(rule, dict):
-            origin = rule.get("origin")
-            if isinstance(origin, str) and origin not in origins:
-                origins.append(origin)
+    allows_network = permissions.get("network") is True
+    # Keep network as [String] (`["*"]` vs `[]`) for compatibility with Easydict's
+    # PluginMarketplacePermissionsSummary.network: [String] decoder.
+    network_summary = ["*"] if allows_network else []
 
     options = manifest.get("options") or []
     requires_api_key = any(
@@ -104,7 +101,7 @@ def extract_permissions_summary(manifest: dict[str, Any]) -> dict[str, Any]:
     )
 
     return {
-        "network": origins,
+        "network": network_summary,
         "requiresApiKey": requires_api_key,
     }
 

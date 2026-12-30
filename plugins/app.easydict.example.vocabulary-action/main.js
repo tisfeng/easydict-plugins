@@ -1,4 +1,4 @@
-/// <reference path="../../easydict.d.ts" />
+/// <reference path="../../schema/easydict.d.ts" />
 
 /**
  * @typedef {{
@@ -10,7 +10,7 @@
  * }} SavedWordEntry
  */
 
-/** @type {import("../../easydict.d.ts").ActionHandler} */
+/** @type {import("../../schema/easydict.d.ts").ActionHandler} */
 async function saveToVocabulary(context) {
   const word = context.text.trim();
   if (!word) {

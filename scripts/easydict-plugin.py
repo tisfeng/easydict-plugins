@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import argparse
-import ipaddress
 import json
 import os
 import re
@@ -37,11 +36,8 @@ SEMVER_RE = re.compile(
 MIN_APP_VERSION_RE = re.compile(
     r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?$"
 )
-ORIGIN_RE = re.compile(r"^https?://(?:\[[0-9A-Fa-f:.]+\]|[A-Za-z0-9.-]+)(?::[1-9][0-9]{0,4})?$")
 RELATIVE_SEGMENT_RE = re.compile(r"^[A-Za-z0-9._-]+$")
 
-ALLOWED_HTTP_METHODS = {"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD"}
-ALLOWED_NETWORK_SCOPES = {"public-https", "loopback", "intranet"}
 ALLOWED_SIGNING_ALGORITHMS = {"hmac-sha256", "sha256", "md5"}
 ALLOWED_SERVICE_CAPABILITIES = {"translate", "dictionary"}
 ALLOWED_ACTION_CONTEXTS = {"query-result", "result", "input-text", "selection"}
@@ -77,8 +73,15 @@ PERMISSIONS_ALLOWED_KEYS = {
     "services",
     "vocabulary",
 }
-BOOL_PERMISSION_KEYS = ("storage", "clipboard", "context", "ui", "services", "vocabulary")
-NETWORK_RULE_ALLOWED_KEYS = {"scope", "origin", "methods", "paths", "reason"}
+BOOL_PERMISSION_KEYS = (
+    "network",
+    "storage",
+    "clipboard",
+    "context",
+    "ui",
+    "services",
+    "vocabulary",
+)
 SECRETS_ALLOWED_KEYS = {"signing", "allowDirectRead", "directReadReason"}
 SERVICE_ALLOWED_KEYS = {"id", "name", "capabilities", "streaming", "supportedLanguages"}
 ACTION_ALLOWED_KEYS = {"id", "title", "description", "handler", "contexts", "when"}
@@ -118,33 +121,6 @@ def _is_valid_http_uri(value: Any) -> bool:
         return False
     parsed = urlparse(value)
     return parsed.scheme.lower() in {"http", "https"} and bool(parsed.netloc)
-
-
-def _normalize_host(host: str) -> str:
-    return host.strip().lower().rstrip(".")
-
-
-def _is_loopback_host(host: str) -> bool:
-    h = _normalize_host(host)
-    if h == "localhost" or h.endswith(".localhost"):
-        return True
-    try:
-        ip = ipaddress.ip_address(h)
-        return ip.is_loopback
-    except ValueError:
-        return False
-
-
-def _is_private_or_intranet_host(host: str) -> bool:
-    h = _normalize_host(host)
-    if _is_loopback_host(h):
-        return True
-    try:
-        ip = ipaddress.ip_address(h)
-        return ip.is_private or ip.is_link_local or ip.is_loopback or ip.is_reserved
-    except ValueError:
-        pass
-    return h.endswith(".local") or "." not in h
 
 
 def _check_allowed_keys(
@@ -189,96 +165,11 @@ def _validate_relative_path(
     return True
 
 
-def _validate_network_rule(rule: Any, index: int, errors: list[str]) -> None:
-    prefix = f"permissions.network[{index}]"
-    if not isinstance(rule, dict):
-        errors.append(f"'{prefix}' must be an object.")
-        return
-    _check_allowed_keys(rule, NETWORK_RULE_ALLOWED_KEYS, f"$.{prefix}", errors)
-
-    scope = rule.get("scope", "public-https")
-    if not isinstance(scope, str) or scope not in ALLOWED_NETWORK_SCOPES:
-        errors.append(f"'{prefix}.scope' must be one of {sorted(ALLOWED_NETWORK_SCOPES)}.")
-        scope = "public-https"
-
-    origin = rule.get("origin")
-    if not isinstance(origin, str) or not (8 <= len(origin) <= 256) or not ORIGIN_RE.fullmatch(origin):
-        errors.append(
-            f"'{prefix}.origin' must be an exact scheme://host[:port] origin without path or trailing slash."
-        )
-    else:
-        parsed = urlparse(origin)
-        scheme = parsed.scheme.lower()
-        host = parsed.hostname or ""
-        try:
-            port = parsed.port
-        except ValueError:
-            errors.append(f"'{prefix}.origin' has an invalid port.")
-            port = None
-        if port is not None and not (1 <= port <= 65535):
-            errors.append(f"'{prefix}.origin' port {port} is out of range (1-65535).")
-
-        if scope == "public-https":
-            if scheme != "https":
-                errors.append(f"'{prefix}.origin' with scope 'public-https' must use https://.")
-            elif _is_private_or_intranet_host(host):
-                errors.append(
-                    f"'{prefix}.origin' host '{host}' is loopback/intranet; use scope 'loopback' or 'intranet'."
-                )
-        elif scope == "loopback":
-            if not _is_loopback_host(host):
-                errors.append(f"'{prefix}.origin' with scope 'loopback' requires localhost or 127.x.x.x.")
-            if scheme == "http" and port is None:
-                errors.append(f"'{prefix}.origin' plain http loopback rules must specify an explicit port.")
-            if not _is_non_blank_str(rule.get("reason"), 1, 200):
-                errors.append(f"'{prefix}.reason' is required (1-200 chars) for loopback rules.")
-        elif scope == "intranet":
-            if not _is_private_or_intranet_host(host) or _is_loopback_host(host):
-                errors.append(
-                    f"'{prefix}.origin' with scope 'intranet' requires a private LAN / .local / single-label host."
-                )
-            if scheme == "http" and port is None:
-                errors.append(f"'{prefix}.origin' plain http intranet rules must specify an explicit port.")
-            if not _is_non_blank_str(rule.get("reason"), 1, 200):
-                errors.append(f"'{prefix}.reason' is required (1-200 chars) for intranet rules.")
-
-    if "reason" in rule and rule["reason"] is not None:
-        if not _is_non_blank_str(rule["reason"], 1, 200):
-            errors.append(f"'{prefix}.reason' must be a non-empty string (max 200 chars).")
-
-    methods = rule.get("methods")
-    if not isinstance(methods, list) or not methods:
-        errors.append(f"'{prefix}.methods' must be a non-empty array of HTTP methods.")
-    else:
-        if len(set(methods)) != len(methods):
-            errors.append(f"'{prefix}.methods' must contain unique HTTP methods.")
-        for m in methods:
-            if not isinstance(m, str) or m not in ALLOWED_HTTP_METHODS:
-                errors.append(f"'{prefix}.methods' contains unsupported method '{m}'.")
-
-    if "paths" in rule:
-        paths = rule["paths"]
-        if not isinstance(paths, list) or not paths:
-            errors.append(f"'{prefix}.paths' must be a non-empty array when provided.")
-        else:
-            for p in paths:
-                if not isinstance(p, str) or not p.startswith("/"):
-                    errors.append(f"'{prefix}.paths' entries must be strings starting with '/'.")
-
-
 def _validate_permissions(permissions: Any, errors: list[str]) -> None:
     if not isinstance(permissions, dict):
         errors.append("'permissions' must be an object.")
         return
     _check_allowed_keys(permissions, PERMISSIONS_ALLOWED_KEYS, "$.permissions", errors)
-
-    if "network" in permissions:
-        network = permissions["network"]
-        if not isinstance(network, list):
-            errors.append("'permissions.network' must be an array.")
-        else:
-            for i, rule in enumerate(network):
-                _validate_network_rule(rule, i, errors)
 
     if "secrets" in permissions:
         secrets = permissions["secrets"]
@@ -884,15 +775,7 @@ def _build_template(template: str, plugin_id: str, display_name: str, slug: str)
             **base_manifest,
             "description": f"{display_name} translation service plugin.",
             "permissions": {
-                "network": [
-                    {
-                        "scope": "public-https",
-                        "origin": "https://api.example.com",
-                        "methods": ["POST"],
-                        "paths": ["/v1/translate"],
-                        "reason": "Send translation requests to the configured API.",
-                    }
-                ]
+                "network": True,
             },
             "services": [
                 {
@@ -904,17 +787,36 @@ def _build_template(template: str, plugin_id: str, display_name: str, slug: str)
             "actions": [],
             "options": [
                 {
+                    "key": "baseUrl",
+                    "type": "text",
+                    "title": "API Base URL",
+                    "default": "https://api.example.com",
+                    "placeholder": "https://api.example.com",
+                },
+                {
                     "key": "apiKey",
                     "type": "secret",
                     "title": "API Key",
                     "required": True,
                     "placeholder": "sk-...",
-                }
+                },
             ],
         }
         main_js = (
+            "function normalizeBaseUrl(raw, fallback) {\n"
+            "  const value = (raw?.trim() || fallback).replace(/\\/+$/, \"\");\n"
+            "  const parsed = new URL(value);\n"
+            "  if (parsed.protocol !== \"https:\" && parsed.protocol !== \"http:\") {\n"
+            "    throw new Error(\"Base URL must start with http:// or https://\");\n"
+            "  }\n"
+            "  return value;\n"
+            "}\n\n"
             "async function translate(query) {\n"
-            "  const response = await fetch(\"https://api.example.com/v1/translate\", {\n"
+            "  const baseUrl = normalizeBaseUrl(\n"
+            "    easydict.options.getString(\"baseUrl\"),\n"
+            "    \"https://api.example.com\"\n"
+            "  );\n"
+            "  const response = await fetch(`${baseUrl}/v1/translate`, {\n"
             "    method: \"POST\",\n"
             "    headers: { \"Content-Type\": \"application/json\" },\n"
             "    body: JSON.stringify({ text: query.text, from: query.from, to: query.to }),\n"
@@ -924,6 +826,7 @@ def _build_template(template: str, plugin_id: str, display_name: str, slug: str)
             "  if (!response.ok) {\n"
             "    throw new Error(`Request failed (HTTP ${response.status})`);\n"
             "  }\n"
+            "  /** @type {{ translatedText?: string; detectedLanguage?: string }} */\n"
             "  const data = await response.json();\n"
             "  return { text: String(data.translatedText || \"\"), detectedLanguage: data.detectedLanguage };\n"
             "}\n"
@@ -935,15 +838,7 @@ def _build_template(template: str, plugin_id: str, display_name: str, slug: str)
             **base_manifest,
             "description": f"{display_name} structured dictionary plugin.",
             "permissions": {
-                "network": [
-                    {
-                        "scope": "public-https",
-                        "origin": "https://api.dictionaryapi.dev",
-                        "methods": ["GET"],
-                        "paths": ["/api/v2/entries/"],
-                        "reason": "Fetch dictionary definitions and phonetics.",
-                    }
-                ]
+                "network": True,
             },
             "services": [
                 {
@@ -1007,6 +902,7 @@ def _build_template(template: str, plugin_id: str, display_name: str, slug: str)
         main_js = (
             "async function runAction(context) {\n"
             "  const word = context.text.trim();\n"
+            "  /** @type {Array<{ word: string; translation: string; savedAt: string }>} */\n"
             "  const items = (await easydict.storage.get(\"items\")) || [];\n"
             "  items.unshift({ word, translation: context.result?.text || \"\", savedAt: new Date().toISOString() });\n"
             "  await easydict.storage.set(\"items\", items);\n"
@@ -1020,15 +916,7 @@ def _build_template(template: str, plugin_id: str, display_name: str, slug: str)
             **base_manifest,
             "description": f"{display_name} streaming translation plugin.",
             "permissions": {
-                "network": [
-                    {
-                        "scope": "loopback",
-                        "origin": "http://127.0.0.1:11434",
-                        "methods": ["POST"],
-                        "paths": ["/api/generate"],
-                        "reason": "Stream translations from a local Ollama server.",
-                    }
-                ]
+                "network": True,
             },
             "services": [
                 {
@@ -1041,18 +929,37 @@ def _build_template(template: str, plugin_id: str, display_name: str, slug: str)
             "actions": [],
             "options": [
                 {
+                    "key": "baseUrl",
+                    "type": "text",
+                    "title": "Server Base URL",
+                    "default": "http://127.0.0.1:11434",
+                    "placeholder": "http://127.0.0.1:11434",
+                },
+                {
                     "key": "model",
                     "type": "text",
                     "title": "Model",
                     "default": "qwen2.5:7b",
                     "required": True,
-                }
+                },
             ],
         }
         main_js = (
+            "function normalizeBaseUrl(raw, fallback) {\n"
+            "  const value = (raw?.trim() || fallback).replace(/\\/+$/, \"\");\n"
+            "  const parsed = new URL(value);\n"
+            "  if (parsed.protocol !== \"https:\" && parsed.protocol !== \"http:\") {\n"
+            "    throw new Error(\"Base URL must start with http:// or https://\");\n"
+            "  }\n"
+            "  return value;\n"
+            "}\n\n"
             "async function* translate(query) {\n"
+            "  const baseUrl = normalizeBaseUrl(\n"
+            "    easydict.options.getString(\"baseUrl\"),\n"
+            "    \"http://127.0.0.1:11434\"\n"
+            "  );\n"
             "  const model = easydict.options.getString(\"model\") || \"qwen2.5:7b\";\n"
-            "  const stream = easydict.http.stream(\"http://127.0.0.1:11434/api/generate\", {\n"
+            "  const stream = easydict.http.stream(`${baseUrl}/api/generate`, {\n"
             "    method: \"POST\",\n"
             "    headers: { \"Content-Type\": \"application/json\" },\n"
             "    body: JSON.stringify({\n"
@@ -1072,6 +979,11 @@ def _build_template(template: str, plugin_id: str, display_name: str, slug: str)
             "      const data = JSON.parse(line);\n"
             "      if (data.response) yield { delta: data.response };\n"
             "    }\n"
+            "  }\n"
+            "  const trailing = buffer.trim();\n"
+            "  if (trailing) {\n"
+            "    const data = JSON.parse(trailing);\n"
+            "    if (data.response) yield { delta: data.response };\n"
             "  }\n"
             "}\n"
         )
