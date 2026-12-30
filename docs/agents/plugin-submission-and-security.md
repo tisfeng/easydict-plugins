@@ -18,7 +18,7 @@
 - **版本升级**：更新已有插件时须递增 `manifest.json` 的 SemVer `version`。由于 `publish-registry.yml` 不会自动删除旧版本包，涉及旧版本清理或插件下线时请在 PR 中注明，由维护者合并后处理 `packages/`。
 - **本地自检与说明**：提交前先跑通 [`validation-and-ci.md`](validation-and-ci.md) 中的 `easydict-plugin.py validate` 与 `build-registry.py --check`。在 PR 描述中说明：
   - 插件用途、目标服务及数据流向；
-  - 声明的每项权限与用途（尤其 `loopback`、`intranet`、`allowDirectRead` 及扩展权限）；
+  - 声明的每项权限与用途（尤其 `network`、`allowDirectRead` 及扩展权限）；
   - 在 Easydict 客户端的实测范围与未覆盖项（如缺少目标服务账号或付费 API 时的限制）。
 
 ### 3. 上游关系说明
@@ -58,8 +58,7 @@
 
 | 权限项 | 审核标准 |
 | --- | --- |
-| `permissions.network` | 默认拒绝。优先使用 `scope: "public-https"`，精确声明 `origin`、最小 HTTP `methods` 与可选 `paths`，并在 `reason` 中说明用途。拒绝泛用域名、与功能无关的第三方域名或不必要的 `DELETE`/`PUT` 等写方法。 |
-| `loopback` / `intranet` | 仅限本地模型（如 Ollama）或明确的自建/内网网关；明文 `http://` 必须显式指定端口且必须填写 `reason`。宿主安装时会展示醒目警告并始终硬封锁 Easydict 自身 `VaporServer` 监听端口；公网 HTTPS 的 DNS rebinding 属已知宿主代理边界，不视为插件可绕过项。 |
+| `permissions.network` | 默认 `false`（离线）。仅在插件确实需要发起 HTTP/HTTPS 请求时声明 `"network": true`（不再使用 `origin`/`methods`/`paths`/`scope` 规则数组）。人工审查须确认源码仅请求与功能相关的公网 API、用户自定义 Base URL 或本地模型端点，不向无关第三方域名外传文本。宿主安装时会提示网络访问，并始终无条件封锁 Easydict 自身 `VaporServer` 监听端口（含重定向与 DNS 解析检查）。 |
 | `permissions.secrets` | 敏感凭据必须声明为 `type: "secret"` 且禁止设置 `default`。优先通过 `fetch` 的 `auth`（`bearer` / `header` / `query`）由宿主注入；签名类 API 优先声明 `permissions.secrets.signing`（`hmac-sha256` / `sha256` / `md5`）并使用 `easydict.crypto` 的 `{ secretRef }`。 |
 | `allowDirectRead: true` | **高风险权限**。仅在协议确实无法通过 `auth` 或 `easydict.crypto` 表达时允许申请，必须提供清晰的 `directReadReason`，并在审查中确认密钥不会被写入日志、存储、剪贴板或发送至非目标域名。 |
 | `storage` | 确认仅保存插件必要的用户数据（按插件隔离），不滥存敏感凭据或无上限数据。 |

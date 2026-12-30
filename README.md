@@ -4,10 +4,22 @@ English | [简体中文](./README_CN.md)
 
 Official and community plugin registry for [Easydict](https://github.com/tisfeng/Easydict).
 
+> **New to plugin development?** Start with the [Plugin Development Guide (`docs/DEVELOPMENT.md`)](./docs/DEVELOPMENT.md) — covers quick start, `manifest.json` reference, runtime JS APIs, 4 copy-paste templates, and troubleshooting.
+
+## Developer Documentation
+
+- **[Plugin Development Guide](./docs/DEVELOPMENT.md)** ([简体中文](./docs/DEVELOPMENT_CN.md)) — complete beginner-to-PR walkthrough, full API reference, templates, and FAQ
+- [Manifest JSON Schema](./schema/manifest.schema.json) & [TypeScript Definitions (`easydict.d.ts`)](./schema/easydict.d.ts)
+- [Plugin Submission & Security Baseline](./docs/agents/plugin-submission-and-security.md)
+
 ## Repository Structure
 
 ```text
 easydict-plugins/
+├── docs/
+│   ├── DEVELOPMENT.md        # Plugin development guide & API reference (EN)
+│   ├── DEVELOPMENT_CN.md     # Plugin development guide & API reference (ZH)
+│   └── agents/               # Contributor guidelines, security baseline, and CI docs
 ├── plugins/                  # Plugin source directories (plugins/<plugin-id>/)
 ├── packages/                 # Packed .edictplugin archives (<id>-<version>.edictplugin)
 ├── registry/
@@ -27,14 +39,20 @@ easydict-plugins/
 
 | Plugin ID | Category | Description |
 | --- | --- | --- |
-| `app.easydict.example.custom-translator` | `translation` | HTTPS translation service using host-injected Bearer auth and options |
+| `app.easydict.example.custom-translator` | `translation` | HTTP/HTTPS translation service with customizable Base URL, host-injected Bearer auth, and options |
 | `app.easydict.example.dictionary` | `dictionary` | Structured dictionary service returning phonetics and definitions |
-| `app.easydict.example.local-llm` | `translation` | Loopback streaming translation service for a local Ollama server |
+| `app.easydict.example.local-llm` | `translation` | Streaming translation service for a customizable Ollama endpoint (local, LAN, or HTTPS) |
 | `app.easydict.example.signed-translator` | `translation` | Signature-based translation service using host-side HMAC-SHA256 signing |
 | `app.easydict.example.uppercase` | `translation` | Minimal offline example plugin that converts text to uppercase |
 | `app.easydict.example.vocabulary-action` | `action` | Action plugin that saves words to isolated plugin storage |
 
 ## Local Development & Verification
+
+Scaffold a new plugin (`service`, `dictionary`, `action`, or `streaming`):
+
+```bash
+python3 scripts/easydict-plugin.py init plugins/<plugin-id> --template service --id <plugin-id> --name "<Display Name>"
+```
 
 Validate a single plugin:
 

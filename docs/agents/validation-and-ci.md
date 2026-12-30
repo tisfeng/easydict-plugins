@@ -39,7 +39,7 @@ tsc --noEmit --allowJs --checkJs --lib es2022 --target es2022 plugins/<plugin-id
 tsc --noEmit --allowJs --checkJs --lib es2022 --target es2022 schema/easydict.d.ts plugins/<plugin-id>/main.js
 ```
 
-> 注意：仓库现有示例插件的 `main.js` 顶部保留了历史引用 `/// <reference path="../../easydict.d.ts" />`，而在本仓库中实际文件路径为 `schema/easydict.d.ts`。直接对现有示例插件运行 `tsc` 会报告 `TS6053: File 'easydict.d.ts' not found`。新增插件请写为 `/// <reference path="../../schema/easydict.d.ts" />`，并保持 `manifest.json` 的 `"$schema": "../../schema/manifest.schema.json"`。
+> 插件开发上手与 API 手册见 [`../DEVELOPMENT_CN.md`](../DEVELOPMENT_CN.md) / [`../DEVELOPMENT.md`](../DEVELOPMENT.md)。仓库内示例插件的 `main.js` 均使用 `/// <reference path="../../schema/easydict.d.ts" />`，且 `manifest.json` 使用 `"$schema": "../../schema/manifest.schema.json"`。
 
 ## 变更对应验证矩阵
 
