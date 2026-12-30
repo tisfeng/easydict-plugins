@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-29T17:30:26Z",
+  "updatedAt": "2026-12-30T17:00:33Z",
   "plugins": [
     {
       "id": "app.easydict.example.custom-translator",
       "name": "Custom Translator Example",
-      "description": "Example HTTPS translation plugin using host-injected Bearer auth, options, and error handling.",
+      "description": "Example HTTP/HTTPS translation plugin using a customizable Base URL, host-injected Bearer auth, options, and error handling.",
       "author": "Easydict",
       "version": "1.0.0",
       "apiVersion": 1,
@@ -18,11 +18,11 @@
         "translate"
       ],
       "downloadURL": "https://raw.githubusercontent.com/tisfeng/easydict-plugins/main/packages/app.easydict.example.custom-translator-1.0.0.edictplugin",
-      "sha256": "23dac62baa2042cdfb44aefd5db0f17714dd97a6cd360d27ee83393b41122ee3",
+      "sha256": "a232a9abd2e4350841796bc4eff47d30ed3883a6c8469442918272189813f113",
       "homepage": "https://github.com/tisfeng/easydict-plugins/tree/main/plugins/app.easydict.example.custom-translator",
       "permissionsSummary": {
         "network": [
-          "https://api.example.com"
+          "*"
         ],
         "requiresApiKey": true
       },
@@ -44,11 +44,11 @@
         "dictionary"
       ],
       "downloadURL": "https://raw.githubusercontent.com/tisfeng/easydict-plugins/main/packages/app.easydict.example.dictionary-1.0.0.edictplugin",
-      "sha256": "102af3cfaea88ab89f27170270c895efebb891f1219c2d8b5a2591de5a7d354f",
+      "sha256": "bf57c320d5336bb8ff36e6c46da17cb55b65587ddf5a547e97f40b5bf0e70e38",
       "homepage": "https://github.com/tisfeng/easydict-plugins/tree/main/plugins/app.easydict.example.dictionary",
       "permissionsSummary": {
         "network": [
-          "https://api.dictionaryapi.dev"
+          "*"
         ],
         "requiresApiKey": false
       },
@@ -57,7 +57,7 @@
     {
       "id": "app.easydict.example.local-llm",
       "name": "Local LLM Streaming Example",
-      "description": "Example loopback streaming translation plugin connecting to a local Ollama server at 127.0.0.1:11434.",
+      "description": "Example streaming translation plugin connecting to a customizable Ollama server URL (local loopback, LAN, or remote HTTPS endpoint).",
       "author": "Easydict",
       "version": "1.0.0",
       "apiVersion": 1,
@@ -72,11 +72,11 @@
         "streaming"
       ],
       "downloadURL": "https://raw.githubusercontent.com/tisfeng/easydict-plugins/main/packages/app.easydict.example.local-llm-1.0.0.edictplugin",
-      "sha256": "49ab3e50b4733afd601e21a197a2720b231161162f6cd164b05025bedc6557b6",
+      "sha256": "3ad8de087281872534a445df253ae6c770860f65c536b302188e9ab07051a5d6",
       "homepage": "https://github.com/tisfeng/easydict-plugins/tree/main/plugins/app.easydict.example.local-llm",
       "permissionsSummary": {
         "network": [
-          "http://127.0.0.1:11434"
+          "*"
         ],
         "requiresApiKey": false
       },
@@ -98,11 +98,11 @@
         "translate"
       ],
       "downloadURL": "https://raw.githubusercontent.com/tisfeng/easydict-plugins/main/packages/app.easydict.example.signed-translator-1.0.0.edictplugin",
-      "sha256": "2ad6169da6dc6ad0ed1be930c2d72204fa37ddbfb1d6205e94c9545b17dbe4bd",
+      "sha256": "39312a2b99510428f09d433634d435171d65e2c2174e87e49b869bbab060934d",
       "homepage": "https://github.com/tisfeng/easydict-plugins/tree/main/plugins/app.easydict.example.signed-translator",
       "permissionsSummary": {
         "network": [
-          "https://api.example.com"
+          "*"
         ],
         "requiresApiKey": true
       },
@@ -125,7 +125,7 @@
         "translate"
       ],
       "downloadURL": "https://raw.githubusercontent.com/tisfeng/easydict-plugins/main/packages/app.easydict.example.uppercase-1.0.0.edictplugin",
-      "sha256": "41a151711db6156f854b35023ec2c6422b2af3743ac12049eaec51a7587b87be",
+      "sha256": "f806c3dfee81c0ac33f7403ff2c83fb0f7f8866dc19b2bbeb8b2b9ddb23ee9f1",
       "homepage": "https://github.com/tisfeng/easydict-plugins/tree/main/plugins/app.easydict.example.uppercase",
       "permissionsSummary": {
         "network": [],
@@ -150,7 +150,7 @@
         "action"
       ],
       "downloadURL": "https://raw.githubusercontent.com/tisfeng/easydict-plugins/main/packages/app.easydict.example.vocabulary-action-1.0.0.edictplugin",
-      "sha256": "71573fc45c038ec750a91ed0d322617274d8194a3816164c8a00aab26de8a77c",
+      "sha256": "2cf0310acc7a550c3ad4d950a6d48925adb7210739aaca88c29483731316f113",
       "homepage": "https://github.com/tisfeng/easydict-plugins/tree/main/plugins/app.easydict.example.vocabulary-action",
       "permissionsSummary": {
         "network": [],
