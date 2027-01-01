@@ -9,6 +9,7 @@ import json
 import subprocess
 import sys
 import tempfile
+import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -136,10 +137,10 @@ def build_registry(repo_root: Path, check_only: bool = False) -> dict[str, Any]:
     if not plugin_dirs:
         raise RuntimeError("No plugin directories found under plugins/.")
 
-    temp_ctx = tempfile.TemporaryDirectory() if check_only else None
-    try:
-        packages_dir = Path(temp_ctx.name) if temp_ctx else (repo_root / "packages")
-        packages_dir.mkdir(parents=True, exist_ok=True)
+    packages_dir = repo_root / "packages"
+    if packages_dir.is_symlink():
+        raise RuntimeError("Refusing symlinked packages directory.")
+    with tempfile.TemporaryDirectory() as temp_dir:
 
         entries: list[dict[str, Any]] = []
         seen_ids: set[str] = set()
@@ -163,10 +164,22 @@ def build_registry(repo_root: Path, check_only: bool = False) -> dict[str, Any]:
             package_filename = f"{plugin_id}-{version}.edictplugin"
             package_path = packages_dir / package_filename
 
-            run_cli(cli_path, "pack", str(plugin_dir), "-o", str(package_path))
-            run_cli(cli_path, "validate", str(package_path))
+            if package_path.is_symlink():
+                raise RuntimeError(f"Refusing symlinked package: {package_filename}")
+            existing = package_path.exists()
+            candidate = Path(temp_dir) / package_filename if check_only or existing else package_path
+            run_cli(cli_path, "pack", str(plugin_dir), "-o", str(candidate))
+            run_cli(cli_path, "validate", str(candidate))
 
-            digest = sha256_file(package_path)
+            # ZIP timestamps vary by checkout. Preserve the bytes used by cached registries.
+            if existing:
+                run_cli(cli_path, "validate", str(package_path))
+                with zipfile.ZipFile(package_path) as old, zipfile.ZipFile(candidate) as new:
+                    if sorted(old.namelist()) != sorted(new.namelist()) or any(
+                        old.read(name) != new.read(name) for name in new.namelist()
+                    ):
+                        raise RuntimeError(f"Contents differ from {package_filename}. Bump the plugin version.")
+            digest = sha256_file(package_path if existing else candidate)
             capabilities = derive_capabilities(manifest)
             category = derive_category(manifest)
             if category not in VALID_CATEGORIES:
@@ -229,9 +242,6 @@ def build_registry(repo_root: Path, check_only: bool = False) -> dict[str, Any]:
             print(f"Check passed for {len(entries)} plugin(s).")
 
         return registry
-    finally:
-        if temp_ctx is not None:
-            temp_ctx.cleanup()
 
 
 def main(argv: list[str] | None = None) -> int:

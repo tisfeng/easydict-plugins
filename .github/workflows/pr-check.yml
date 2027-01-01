@@ -6,6 +6,7 @@ on:
       - "plugins/**"
       - "scripts/**"
       - "schema/**"
+      - "tests/**"
       - ".github/workflows/pr-check.yml"
 
 jobs:
@@ -19,6 +20,9 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
+      - name: Test plugin tools
+        run: python3 -m unittest discover -s tests
 
       - name: Validate all plugins
         run: |

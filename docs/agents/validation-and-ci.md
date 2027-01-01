@@ -23,7 +23,7 @@ python3 scripts/easydict-plugin.py pack plugins/<plugin-id> -o /path/to/<plugin-
 # 4. 校验全部插件并试打包到临时目录（不修改 packages/ 与 registry/registry.json）
 python3 scripts/build-registry.py --check
 
-# 5. 全量重建 packages/*.edictplugin 与 registry/registry.json（维护者发布或本地核对时使用）
+# 5. 构建新版本包，复用内容一致的旧包并更新 packages/*.edictplugin 与 registry/registry.json（维护者发布或本地核对时使用）
 python3 scripts/build-registry.py
 ```
 
@@ -47,7 +47,7 @@ tsc --noEmit --allowJs --checkJs --lib es2022 --target es2022 schema/easydict.d.
 | --- | --- | --- |
 | 仅文档（`AGENTS.md`、`docs/`、`README*.md`） | 核对 Markdown 相对链接与目标文件存在、JSON/命令样例准确、无机器本地绝对路径 | `pr-check.yml` **不会**在纯文档改动时触发；可按需补跑 `python3 scripts/build-registry.py --check` 核对仓库基线 |
 | 新增或修改插件（`plugins/<plugin-id>/`） | `python3 scripts/easydict-plugin.py validate plugins/<plugin-id>` + `python3 scripts/build-registry.py --check` | 人工逐项完成[安全审核基线](plugin-submission-and-security.md#安全审核基线)；本地有 `tsc` 时补充静态类型检查；确认 `main.js` 无依赖且与 `manifest.json` 一致 |
-| 修改脚本（`scripts/*.py`） | `python3 -m py_compile scripts/easydict-plugin.py scripts/build-registry.py` + `python3 scripts/build-registry.py --check` + 验证受影响 CLI 子命令与正反样例 | 仓库目前尚未建立独立单元测试目录；若后续新增 `tests/`，须同步运行全部测试 |
+| 修改脚本（`scripts/*.py`） | `python3 -m py_compile scripts/easydict-plugin.py scripts/build-registry.py` + `python3 scripts/build-registry.py --check` + 验证受影响 CLI 子命令与正反样例 | 运行 `python3 -m unittest discover -s tests` |
 | 修改 Schema 或类型定义（`schema/`） | 校验 `schema/manifest.schema.json` 为合法 JSON + `python3 scripts/build-registry.py --check` | 核对与 `scripts/easydict-plugin.py` 校验逻辑及上游 `Easydict` API v1 契约一致 |
 | 修改 CI 工作流（`.github/workflows/`） | 解析 YAML 语法 + 本地复现工作流中的全部校验命令 | 核对触发路径、权限（最小 `contents` 权限）与分支条件 |
 | 涉及生成产物（`packages/`、`registry/registry.json`） | `python3 scripts/easydict-plugin.py validate <archive>` + 校验 `registry/registry.json` JSON 合法性、SHA-256 及版本对应关系 | 默认由 `publish-registry.yml` 在 `main` 自动生成；手工提交时须与 `plugins/` 严格同步 |
@@ -56,18 +56,21 @@ tsc --noEmit --allowJs --checkJs --lib es2022 --target es2022 schema/easydict.d.
 
 ### 1. PR 校验（[`.github/workflows/pr-check.yml`](../../.github/workflows/pr-check.yml)）
 
-- **触发条件**：`pull_request` 且变更涉及 `plugins/**`、`scripts/**`、`schema/**` 或 `.github/workflows/pr-check.yml`。
+- **触发条件**：`pull_request` 且变更涉及 `plugins/**`、`scripts/**`、`schema/**`、`tests/**` 或 `.github/workflows/pr-check.yml`。
 - **执行步骤**（Python 3.12）：
-  1. 遍历 `plugins/*/` 逐一执行 `python3 scripts/easydict-plugin.py validate "${dir}"`。
-  2. 执行 `python3 scripts/build-registry.py --check`（在临时目录打包并复验，同时检查目录名与 `manifest.id` 一致性及 ID 唯一性）。
+  1. 运行 `python3 -m unittest discover -s tests`。
+  2. 遍历 `plugins/*/` 逐一执行 `python3 scripts/easydict-plugin.py validate "${dir}"`。
+  3. 执行 `python3 scripts/build-registry.py --check`（在临时目录打包并复验，同时检查目录名与 `manifest.id` 一致性及 ID 唯一性）。
 - **覆盖边界**：不触发纯文档/索引 PR，不运行 `tsc`，也不检查社区插件的业务逻辑、混淆情况或恶意意图。
 
 ### 2. 索引发布（[`.github/workflows/publish-registry.yml`](../../.github/workflows/publish-registry.yml)）
 
 - **触发条件**：`push` 到 `main` 且变更涉及 `plugins/**`、`scripts/build-registry.py` 或 `scripts/easydict-plugin.py`；或手动 `workflow_dispatch`。
 - **执行步骤**（Python 3.12，`contents: write`）：
-  1. 执行 `python3 scripts/build-registry.py`，全量重新打包 `packages/*.edictplugin` 并重写 `registry/registry.json`（含 UTC `updatedAt`）。
+  1. 执行 `python3 scripts/build-registry.py`，校验并复用同版本同内容的包，生成新包并重写 `registry/registry.json`（含 UTC `updatedAt`）。
   2. 若 `packages/` 或 `registry/registry.json` 有变更，由 `github-actions[bot]` 自动提交 `chore(registry): rebuild packages and registry.json` 并推送回 `main`。
+
+同版本文件内容变化时，检查和构建都会失败。请递增版本，不要覆盖旧包，以免客户端缓存的索引校验失败。旧版清单可能不符合新 CLI 要求，历史归档不参与当前索引校验。
 
 ### 已知 CI 限制与运维提示
 
