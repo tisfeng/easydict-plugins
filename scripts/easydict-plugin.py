@@ -163,8 +163,8 @@ def _validate_permissions(permissions: Any, errors: list[str]) -> None:
                 errors.append("'permissions.secrets.allowDirectRead' must be a boolean.")
             if "directReadReason" in secrets:
                 reason = secrets["directReadReason"]
-                if not isinstance(reason, str) or not 1 <= len(reason) <= 200:
-                    errors.append("'permissions.secrets.directReadReason' must be a string (1-200 chars).")
+                if not isinstance(reason, str) or len(reason) > 200:
+                    errors.append("'permissions.secrets.directReadReason' must be a string of at most 200 characters.")
                 elif secrets.get("allowDirectRead") is True and not reason.strip():
                     errors.append("'permissions.secrets.directReadReason' must not be blank for direct access.")
 

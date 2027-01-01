@@ -162,7 +162,7 @@ python3 scripts/easydict-plugin.py validate ./com.example.my-translator-1.0.0.ed
 | --- | --- | --- | --- |
 | `network` | `boolean` | `false` | 开启后允许经宿主代理发起 `http://` / `https://` 请求（`fetch` 与 `easydict.http.stream`），支持公网 API、用户自定义 Base URL / 中转站、局域网服务与本地 Ollama。**无论是否开启，宿主始终无条件封锁 Easydict 自身 `VaporServer` 端口**（含重定向与 DNS 解析检查）。 |
 | `secrets.allowDirectRead` | `boolean` | `false` | 高风险开关：允许 `easydict.options.getSecret(key)` 直接读取本插件的 Keychain 密钥，须经用户明确确认。 |
-| `secrets.directReadReason` | `string` | — | 可选。用 1–200 个字符说明为何需要读取明文密钥。 |
+| `secrets.directReadReason` | `string` | — | 可选，最多 200 个字符。开启明文读取时可省略，若填写则须包含非空白字符。 |
 | `services` | `boolean` | `false` | 允许调用 Easydict 内置服务（`easydict.services`），需用户显式授权；禁止插件间递归调用。 |
 
 **迁移旧插件**。客户端兼容旧清单。新版 CLI 校验和打包前，删除 `storage`、`ui`、`clipboard`、`vocabulary`、`context` 和 `secrets.signing`。保留签名所用的密钥选项和 `secretRef`。若没有其他权限，删除整个 `permissions`。将旧服务列表改为 `services: true` 会扩大授权范围，需用户重新确认。

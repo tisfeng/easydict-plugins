@@ -162,7 +162,7 @@ Declare only what you use. Top-level `services` defines what your plugin provide
 | --- | --- | --- | --- |
 | `network` | `boolean` | `false` | Enables outbound `http://` and `https://` requests through the host proxy (`fetch` and `easydict.http.stream`). Supports public APIs, user-configured Base URLs / relays, LAN services, and local Ollama. **Easydict's own local HTTP (`VaporServer`) port is always unconditionally blocked** (including across redirects and DNS resolution). |
 | `secrets.allowDirectRead` | `boolean` | `false` | High-risk opt-in allowing `easydict.options.getSecret(key)` to read this plugin's own Keychain secrets. Requires explicit user confirmation. |
-| `secrets.directReadReason` | `string` | — | Optional. Explain why raw access is needed in 1–200 characters. |
+| `secrets.directReadReason` | `string` | — | Optional, up to 200 characters. With direct access enabled, omit the reason or supply non-whitespace text. |
 | `services` | `boolean` | `false` | Enables calling Easydict built-in services (`easydict.services`), gated by explicit user approval. Plugins cannot call other plugins. |
 
 **Migrating older plugins.** The client accepts legacy manifests. Before validating or packing with the new CLI, remove `storage`, `ui`, `clipboard`, `vocabulary`, `context` and `secrets.signing`. Keep signing options and `secretRef`. Omit `permissions` if empty. Replacing a service allowlist with `services: true` broadens access and requires fresh approval.
