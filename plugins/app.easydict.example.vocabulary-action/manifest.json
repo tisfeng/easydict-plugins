@@ -4,14 +4,10 @@
   "apiVersion": 1,
   "id": "app.easydict.example.vocabulary-action",
   "name": "Vocabulary Action Example",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Example Action plugin that saves looked-up words to isolated plugin storage and shows a confirmation toast.",
   "author": "Easydict",
   "main": "main.js",
-  "permissions": {
-    "storage": true,
-    "ui": true
-  },
   "actions": [
     {
       "id": "save-word",

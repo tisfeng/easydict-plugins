@@ -4,17 +4,12 @@
   "apiVersion": 1,
   "id": "app.easydict.example.signed-translator",
   "name": "Signed Translator Example",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Example signature-based translation plugin using host-side HMAC-SHA256 signing with a Keychain secret reference.",
   "author": "Easydict",
   "main": "main.js",
   "permissions": {
-    "network": true,
-    "secrets": {
-      "signing": [
-        "hmac-sha256"
-      ]
-    }
+    "network": true
   },
   "services": [
     {

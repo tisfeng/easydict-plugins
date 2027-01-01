@@ -38,7 +38,6 @@ MIN_APP_VERSION_RE = re.compile(
 )
 RELATIVE_SEGMENT_RE = re.compile(r"^[A-Za-z0-9._-]+$")
 
-ALLOWED_SIGNING_ALGORITHMS = {"hmac-sha256", "sha256", "md5"}
 ALLOWED_SERVICE_CAPABILITIES = {"translate", "dictionary"}
 ALLOWED_ACTION_CONTEXTS = {"query-result", "result", "input-text", "selection"}
 ALLOWED_QUERY_TYPES = {"word", "sentence", "paragraph", "text"}
@@ -63,26 +62,9 @@ ROOT_ALLOWED_KEYS = {
     "options",
 }
 AUTHOR_ALLOWED_KEYS = {"name", "url"}
-PERMISSIONS_ALLOWED_KEYS = {
-    "network",
-    "secrets",
-    "storage",
-    "clipboard",
-    "context",
-    "ui",
-    "services",
-    "vocabulary",
-}
-BOOL_PERMISSION_KEYS = (
-    "network",
-    "storage",
-    "clipboard",
-    "context",
-    "ui",
-    "services",
-    "vocabulary",
-)
-SECRETS_ALLOWED_KEYS = {"signing", "allowDirectRead", "directReadReason"}
+BOOL_PERMISSION_KEYS = ("network", "services")
+PERMISSIONS_ALLOWED_KEYS = {*BOOL_PERMISSION_KEYS, "secrets"}
+SECRETS_ALLOWED_KEYS = {"allowDirectRead", "directReadReason"}
 SERVICE_ALLOWED_KEYS = {"id", "name", "capabilities", "streaming", "supportedLanguages"}
 ACTION_ALLOWED_KEYS = {"id", "title", "description", "handler", "contexts", "when"}
 ACTION_WHEN_ALLOWED_KEYS = {"hasResult", "queryType"}
@@ -177,29 +159,14 @@ def _validate_permissions(permissions: Any, errors: list[str]) -> None:
             errors.append("'permissions.secrets' must be an object.")
         else:
             _check_allowed_keys(secrets, SECRETS_ALLOWED_KEYS, "$.permissions.secrets", errors)
-            if "signing" in secrets:
-                signing = secrets["signing"]
-                if not isinstance(signing, list):
-                    errors.append("'permissions.secrets.signing' must be an array.")
-                else:
-                    if len(set(signing)) != len(signing):
-                        errors.append("'permissions.secrets.signing' must contain unique algorithms.")
-                    for algo in signing:
-                        if not isinstance(algo, str) or algo not in ALLOWED_SIGNING_ALGORITHMS:
-                            errors.append(
-                                f"'permissions.secrets.signing' contains unsupported algorithm '{algo}'."
-                            )
-            allow_direct = secrets.get("allowDirectRead", False)
-            if not isinstance(allow_direct, bool):
+            if not isinstance(secrets.get("allowDirectRead", False), bool):
                 errors.append("'permissions.secrets.allowDirectRead' must be a boolean.")
-            elif allow_direct:
-                if not _is_non_blank_str(secrets.get("directReadReason"), 1, 200):
-                    errors.append(
-                        "'permissions.secrets.directReadReason' is required (1-200 chars) when allowDirectRead is true."
-                    )
-            elif "directReadReason" in secrets and secrets["directReadReason"] is not None:
-                if not isinstance(secrets["directReadReason"], str) or len(secrets["directReadReason"]) > 200:
-                    errors.append("'permissions.secrets.directReadReason' must be at most 200 chars.")
+            if "directReadReason" in secrets:
+                reason = secrets["directReadReason"]
+                if not isinstance(reason, str) or not 1 <= len(reason) <= 200:
+                    errors.append("'permissions.secrets.directReadReason' must be a string (1-200 chars).")
+                elif secrets.get("allowDirectRead") is True and not reason.strip():
+                    errors.append("'permissions.secrets.directReadReason' must not be blank for direct access.")
 
     for key in BOOL_PERMISSION_KEYS:
         if key in permissions and not isinstance(permissions[key], bool):
@@ -505,7 +472,7 @@ def validate_manifest_dict(data: Any) -> tuple[list[str], dict[str, Any] | None]
     if not services and not actions:
         errors.append("Manifest must declare at least one service or at least one action.")
 
-    if "permissions" in data and data["permissions"] is not None:
+    if "permissions" in data:
         _validate_permissions(data["permissions"], errors)
 
     if "options" in data and data["options"] is not None:
@@ -882,10 +849,6 @@ def _build_template(template: str, plugin_id: str, display_name: str, slug: str)
         manifest = {
             **base_manifest,
             "description": f"{display_name} action plugin.",
-            "permissions": {
-                "storage": True,
-                "ui": True,
-            },
             "actions": [
                 {
                     "id": f"{slug}-action",

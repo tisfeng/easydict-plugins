@@ -108,7 +108,7 @@ See [`agents/plugin-submission-and-security.md`](agents/plugin-submission-and-se
 | `minAppVersion` | `string` | No | Minimum Easydict version (SemVer without build metadata). |
 | `main` | `string` | Yes | Relative path to UTF-8 JS entry file (e.g. `"main.js"`). No leading `/`, `\`, or `..`. |
 | `icon` | `string` | No | Optional relative PNG path (≤ 512 KB, ≤ 512×512 px). Falls back to SF Symbol if omitted. |
-| `permissions` | `object` | No | Explicit permission declarations. Default is deny-all (offline, no extended APIs). |
+| `permissions` | `object` | No | Network, built-in services and direct secret access default to off. |
 | `services` | `array` | Conditional | Up to **1** service definition. Required unless `actions` has at least 1 item. |
 | `actions` | `array` | Conditional | 1+ action definitions. Required unless `services` has at least 1 item. |
 | `options` | `array` | No | Declarative settings form rendered natively by Easydict in SwiftUI. |
@@ -156,20 +156,18 @@ Each item renders a native SwiftUI control in Easydict's plugin settings panel.
 
 ### 2.5 `permissions`
 
-Everything defaults to **denied / offline**. Declare only what your plugin actually uses:
+Declare only what you use. Top-level `services` defines what your plugin provides. `permissions.services` controls calls to built-in services.
 
 | Field | Type | Default | Description |
 | --- | --- | --- | --- |
 | `network` | `boolean` | `false` | Enables outbound `http://` and `https://` requests through the host proxy (`fetch` and `easydict.http.stream`). Supports public APIs, user-configured Base URLs / relays, LAN services, and local Ollama. **Easydict's own local HTTP (`VaporServer`) port is always unconditionally blocked** (including across redirects and DNS resolution). |
-| `secrets.signing` | `string[]` | `[]` | Enables host-side cryptographic helpers in `easydict.crypto`: `"hmac-sha256"`, `"sha256"`, `"md5"`. |
-| `secrets.allowDirectRead` | `boolean` | `false` | High-risk opt-in allowing `easydict.options.getSecret(key)` to read this plugin's own Keychain secrets. Triggers a prominent install warning. |
-| `secrets.directReadReason` | `string` | — | **Required** (1–200 chars) when `allowDirectRead` is `true`. Shown to users during installation. |
-| `storage` | `boolean` | `false` | Enables isolated per-plugin persistent KV storage (`easydict.storage`). |
-| `ui` | `boolean` | `false` | Enables controlled host UI feedback (`easydict.ui.showToast`, `showText`, `query`). |
-| `clipboard` | `boolean` | `false` | Enables write-only clipboard access (`easydict.clipboard.writeText`). Reading the clipboard is never exposed. |
+| `secrets.allowDirectRead` | `boolean` | `false` | High-risk opt-in allowing `easydict.options.getSecret(key)` to read this plugin's own Keychain secrets. Requires explicit user confirmation. |
+| `secrets.directReadReason` | `string` | — | Optional. Explain why raw access is needed in 1–200 characters. |
 | `services` | `boolean` | `false` | Enables calling Easydict built-in services (`easydict.services`), gated by explicit user approval. Plugins cannot call other plugins. |
-| `vocabulary` | `boolean` | `false` | Enables adding entries to the user's vocabulary collection (`easydict.vocabulary.add`). |
-| `context` | `boolean` | `false` | Reserved for extended query/action context metadata. Basic query fields and `result` snapshots are already provided to result-surface actions without declaring this permission. |
+
+**Migrating older plugins.** The client accepts legacy manifests. Before validating or packing with the new CLI, remove `storage`, `ui`, `clipboard`, `vocabulary`, `context` and `secrets.signing`. Keep signing options and `secretRef`. Omit `permissions` if empty. Replacing a service allowlist with `services: true` broadens access and requires fresh approval.
+
+The host checks each invocation. Result Actions receive query fields and a result snapshot automatically. Even in a mixed plugin, manual and automatic Service calls cannot use interactive APIs. Enabled plugins can run from queries and settings validation. CLI, external API and text replacement calls cannot trigger them directly.
 
 > [!NOTE]
 > The boolean `"network": true` model replaces the earlier `origin` / `methods` / `paths` / `scope` rule array. That makes plugins that let users configure a custom `baseUrl` (API relays, self-hosted LLMs, local Ollama, enterprise endpoints) much simpler to write and use.
@@ -321,11 +319,11 @@ Reads user-configured fields declared in `manifest.json` `options[]` (stored in 
 | `getString(key)` | `string \| undefined` | Text, textarea, or select options. |
 | `getBoolean(key)` | `boolean \| undefined` | Boolean toggle options. |
 | `getNumber(key)` | `number \| undefined` | Numeric options. |
-| `getSecret(key)` | `Promise<string \| undefined>` | **Only** works if `permissions.secrets.allowDirectRead: true` and `directReadReason` are declared and approved. Prefer `fetch` `auth` or `easydict.crypto` `{ secretRef }` instead. |
+| `getSecret(key)` | `Promise<string \| undefined>` | **Only** works if `permissions.secrets.allowDirectRead: true` is declared and the user approves. Prefer `fetch` `auth` or `easydict.crypto` `{ secretRef }` instead. |
 
 ### 3.5 `easydict.crypto`
 
-Host-side cryptographic signing so Keychain secrets never enter JS. Declare needed algorithms in `permissions.secrets.signing`.
+Use `secretRef` for host-side signing without exposing secrets to JS. No algorithm declaration or direct access is needed.
 
 | Method | Parameters | Returns |
 | --- | --- | --- |
@@ -337,7 +335,7 @@ Host-side cryptographic signing so Keychain secrets never enter JS. Declare need
 
 ### 3.6 `easydict.storage`
 
-Requires `"permissions": { "storage": true }`. Isolated per-plugin JSON key-value store at `PluginData/<plugin-id>/storage.json` with a **5 MB** per-plugin quota.
+Available to Services and Actions by default. Isolated per-plugin JSON key-value store at `PluginData/<plugin-id>/storage.json` with a **5 MB** per-plugin quota.
 
 | Method | Returns | Description |
 | --- | --- | --- |
@@ -349,7 +347,7 @@ Requires `"permissions": { "storage": true }`. Isolated per-plugin JSON key-valu
 
 ### 3.7 `easydict.ui`
 
-Requires `"permissions": { "ui": true }`.
+Available only during a user-triggered Action.
 
 | Method | Description |
 | --- | --- |
@@ -359,8 +357,8 @@ Requires `"permissions": { "ui": true }`.
 
 ### 3.8 `easydict.clipboard` & `easydict.vocabulary`
 
-- **`easydict.clipboard.writeText(text)`** (requires `permissions.clipboard: true`): write-only plain text pasteboard access.
-- **`easydict.vocabulary.add(entry)`** (requires `permissions.vocabulary: true`): saves `{ word, translation?, phonetics?, notes?, sourceLanguage?, targetLanguage? }` to the user's vocabulary collection.
+- **`easydict.clipboard.writeText(text)`** (user-triggered Actions only): write-only plain text pasteboard access.
+- **`easydict.vocabulary.add(entry)`** (user-triggered Actions only): saves `{ word, translation?, phonetics?, notes?, sourceLanguage?, targetLanguage? }` to the user's vocabulary collection.
 
 ### 3.9 `easydict.services`
 
@@ -670,10 +668,6 @@ Reference: [`../plugins/app.easydict.example.vocabulary-action`](../plugins/app.
   "version": "1.0.0",
   "description": "Save looked-up words into isolated plugin storage.",
   "main": "main.js",
-  "permissions": {
-    "storage": true,
-    "ui": true
-  },
   "actions": [
     {
       "id": "save-word",
@@ -722,7 +716,7 @@ async function saveWord(context) {
 | `ReferenceError: require is not defined` (or `window` / `Buffer` / `fs`) | Plugins run in JavaScriptCore without Node.js or DOM globals. Bundle pure JS/TS into a single readable `main.js` and use `fetch` / `easydict.*` APIs only. |
 | Streaming shows nothing until the end, or fails validation | Ensure `services[0].streaming` is `true`, declare `async function* translate(query)`, use `easydict.http.stream(...)`, buffer partial lines across chunks, and flush the trailing buffer after the loop. |
 | Request times out or plugin runner restarts | Synchronous infinite loops trigger the host watchdog. Always forward `signal: query.signal` to `fetch` / `easydict.http.stream`. `timeoutMs` defaults to `15000` and is clamped to `1000–60000` ms, while non-streaming services and actions have a 15 s overall execution cap (60 s for `streaming: true`). |
-| Secret field fails validation or `getSecret()` throws | `type: "secret"` options cannot have a `default`. Prefer `fetch` `auth` or `easydict.crypto` with `{ secretRef }`; only declare `allowDirectRead: true` + `directReadReason` if absolutely required. |
+| Secret field fails validation or `getSecret()` throws | `type: "secret"` options cannot have a `default`. Prefer `fetch` `auth` or `easydict.crypto` with `{ secretRef }`; only declare `allowDirectRead: true` if absolutely required. |
 | Response or storage quota exceeded | Both HTTP responses and per-plugin `easydict.storage` are capped at **5 MB**. Request concise fields and prune old stored records. |
 | `tsc` reports `TS6053: File 'easydict.d.ts' not found` | Update the triple-slash directive at the top of `main.js` to `/// <reference path="../../schema/easydict.d.ts" />` (or pass `schema/easydict.d.ts` directly to `tsc`). |
 | `build-registry.py --check` fails with ID mismatch | Your folder name under `plugins/` must match `manifest.json`'s `id` character-for-character, and all IDs must be unique. |

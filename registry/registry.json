@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-30T17:01:31Z",
+  "updatedAt": "2027-01-01T03:33:40Z",
   "plugins": [
     {
       "id": "app.easydict.example.custom-translator",
@@ -87,7 +87,7 @@
       "name": "Signed Translator Example",
       "description": "Example signature-based translation plugin using host-side HMAC-SHA256 signing with a Keychain secret reference.",
       "author": "Easydict",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "apiVersion": 1,
       "category": "translation",
       "tags": [
@@ -97,8 +97,8 @@
       "capabilities": [
         "translate"
       ],
-      "downloadURL": "https://raw.githubusercontent.com/tisfeng/easydict-plugins/main/packages/app.easydict.example.signed-translator-1.0.0.edictplugin",
-      "sha256": "da8a5c5905d1c1a17ef1db743ea2c34f7b2c397e90da2df0bf7dfd78d7ac699b",
+      "downloadURL": "https://raw.githubusercontent.com/tisfeng/easydict-plugins/main/packages/app.easydict.example.signed-translator-1.0.1.edictplugin",
+      "sha256": "13ac4ebc5331dff6a870e88b05888c3fc508c3c17f4e35e0d0a2977e7bc0e966",
       "homepage": "https://github.com/tisfeng/easydict-plugins/tree/main/plugins/app.easydict.example.signed-translator",
       "permissionsSummary": {
         "network": [
@@ -138,7 +138,7 @@
       "name": "Vocabulary Action Example",
       "description": "Example Action plugin that saves looked-up words to isolated plugin storage and shows a confirmation toast.",
       "author": "Easydict",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "apiVersion": 1,
       "category": "action",
       "tags": [
@@ -149,8 +149,8 @@
       "capabilities": [
         "action"
       ],
-      "downloadURL": "https://raw.githubusercontent.com/tisfeng/easydict-plugins/main/packages/app.easydict.example.vocabulary-action-1.0.0.edictplugin",
-      "sha256": "eced832df17a5fd95dced046307c6cf966b8beaa1c09db7de859a15dd8304bc0",
+      "downloadURL": "https://raw.githubusercontent.com/tisfeng/easydict-plugins/main/packages/app.easydict.example.vocabulary-action-1.0.1.edictplugin",
+      "sha256": "2f7e3176e8a1a8b01d24174d372720f4d8b46937e1d4784d4992ba40081c3daf",
       "homepage": "https://github.com/tisfeng/easydict-plugins/tree/main/plugins/app.easydict.example.vocabulary-action",
       "permissionsSummary": {
         "network": [],

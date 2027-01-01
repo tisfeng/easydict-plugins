@@ -108,7 +108,7 @@ python3 scripts/easydict-plugin.py validate ./com.example.my-translator-1.0.0.ed
 | `minAppVersion` | `string` | 否 | 最低兼容 Easydict 版本号（不含构建元数据的 SemVer）。 |
 | `main` | `string` | 是 | 包内相对路径 UTF-8 JS 入口文件（如 `"main.js"`）；禁止前导 `/`、`\` 与 `..`。 |
 | `icon` | `string` | 否 | 可选包内相对路径 PNG 图标（≤ 512 KB 且 ≤ 512×512 px）；省略时回退至 SF Symbol。 |
-| `permissions` | `object` | 否 | 权限声明，默认全拒绝（离线且无扩展能力）。 |
+| `permissions` | `object` | 否 | 联网、调用内置服务和直接读取密钥默认关闭。 |
 | `services` | `array` | 条件必填 | 最多声明 **1** 个服务实例；与 `actions` 至少声明其一。 |
 | `actions` | `array` | 条件必填 | 1 个或多个动作贡献点；与 `services` 至少声明其一。 |
 | `options` | `array` | 否 | 声明式 SwiftUI 设置表单字段。 |
@@ -156,20 +156,18 @@ python3 scripts/easydict-plugin.py validate ./com.example.my-translator-1.0.0.ed
 
 ### 2.5 `permissions`
 
-默认全拒绝 / 离线，按最小权限原则声明实际所需项：
+仅声明实际需要的权限。顶层 `services` 定义插件提供的服务，`permissions.services` 控制对宿主内置服务的调用。
 
 | 字段 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `network` | `boolean` | `false` | 开启后允许经宿主代理发起 `http://` / `https://` 请求（`fetch` 与 `easydict.http.stream`），支持公网 API、用户自定义 Base URL / 中转站、局域网服务与本地 Ollama。**无论是否开启，宿主始终无条件封锁 Easydict 自身 `VaporServer` 端口**（含重定向与 DNS 解析检查）。 |
-| `secrets.signing` | `string[]` | `[]` | 授权 `easydict.crypto` 使用的宿主侧签名算法：`"hmac-sha256"`、`"sha256"`、`"md5"`。 |
-| `secrets.allowDirectRead` | `boolean` | `false` | 高风险开关：允许 `easydict.options.getSecret(key)` 直接读取本插件的 Keychain 密钥，安装时会显示醒目警告。 |
-| `secrets.directReadReason` | `string` | — | 当 `allowDirectRead` 为 `true` 时**必填**（1–200 字符），向用户说明直接读取原因。 |
-| `storage` | `boolean` | `false` | 开启按插件隔离的持久化键值存储（`easydict.storage`）。 |
-| `ui` | `boolean` | `false` | 开启受控宿主 UI 反馈能力（`easydict.ui.showToast`、`showText`、`query`）。 |
-| `clipboard` | `boolean` | `false` | 开启只写剪贴板能力（`easydict.clipboard.writeText`）；不开放读取剪贴板。 |
+| `secrets.allowDirectRead` | `boolean` | `false` | 高风险开关：允许 `easydict.options.getSecret(key)` 直接读取本插件的 Keychain 密钥，须经用户明确确认。 |
+| `secrets.directReadReason` | `string` | — | 可选。用 1–200 个字符说明为何需要读取明文密钥。 |
 | `services` | `boolean` | `false` | 允许调用 Easydict 内置服务（`easydict.services`），需用户显式授权；禁止插件间递归调用。 |
-| `vocabulary` | `boolean` | `false` | 允许向用户生词本添加词条（`easydict.vocabulary.add`）。 |
-| `context` | `boolean` | `false` | 预留给扩展上下文元信息；结果区 Action 已自动获得基础查询字段与 `result` 快照，无需声明此项。 |
+
+**迁移旧插件**。客户端兼容旧清单。新版 CLI 校验和打包前，删除 `storage`、`ui`、`clipboard`、`vocabulary`、`context` 和 `secrets.signing`。保留签名所用的密钥选项和 `secretRef`。若没有其他权限，删除整个 `permissions`。将旧服务列表改为 `services: true` 会扩大授权范围，需用户重新确认。
+
+宿主按每次调用检查权限。结果区 Action 自动获得查询字段和结果快照。即使同一插件也提供 Action，手动或自动执行的 Service 都不能调用交互接口。启用插件后可从查询或设置验证入口调用，CLI、外部 API 和文本替换不能直接触发插件。
 
 > [!NOTE]
 > 布尔值 `"network": true` 取代了早期的 `origin` / `methods` / `paths` / `scope` 规则数组，让支持用户自定义 `baseUrl`（API 中转站、自托管大模型、本地 Ollama、内网网关）的插件更简单易用。
@@ -321,11 +319,11 @@ for await (const chunk of easydict.http.stream(url, {
 | `getString(key)` | `string \| undefined` | 读取 `text`、`textarea` 或 `select`。 |
 | `getBoolean(key)` | `boolean \| undefined` | 读取 `boolean`。 |
 | `getNumber(key)` | `number \| undefined` | 读取 `number`。 |
-| `getSecret(key)` | `Promise<string \| undefined>` | **仅**在声明 `permissions.secrets.allowDirectRead: true` 与 `directReadReason` 并经用户确认后可用；优先改用 `fetch` `auth` 或 `easydict.crypto` `{ secretRef }`。 |
+| `getSecret(key)` | `Promise<string \| undefined>` | **仅**在声明 `permissions.secrets.allowDirectRead: true` 并经用户确认后可用；优先改用 `fetch` `auth` 或 `easydict.crypto` `{ secretRef }`。 |
 
 ### 3.5 `easydict.crypto`
 
-宿主侧加密签名工具，让 Keychain 密钥不进入 JS 上下文。需在 `permissions.secrets.signing` 中声明对应算法。
+宿主使用 `secretRef` 完成签名，密钥不进入 JS，无需声明算法或开启明文读取。
 
 | 方法 | 参数 | 返回值 |
 | --- | --- | --- |
@@ -337,7 +335,7 @@ for await (const chunk of easydict.http.stream(url, {
 
 ### 3.6 `easydict.storage`
 
-需声明 `"permissions": { "storage": true }`。按插件隔离持久化存储于 `PluginData/<plugin-id>/storage.json`，每插件配额 **5 MB**。
+Service 和 Action 均可直接使用。按插件隔离持久化存储于 `PluginData/<plugin-id>/storage.json`，每插件配额 **5 MB**。
 
 | 方法 | 返回值 | 说明 |
 | --- | --- | --- |
@@ -349,7 +347,7 @@ for await (const chunk of easydict.http.stream(url, {
 
 ### 3.7 `easydict.ui`
 
-需声明 `"permissions": { "ui": true }`。
+仅限用户点击的 Action。
 
 | 方法 | 说明 |
 | --- | --- |
@@ -359,8 +357,8 @@ for await (const chunk of easydict.http.stream(url, {
 
 ### 3.8 `easydict.clipboard` 与 `easydict.vocabulary`
 
-- **`easydict.clipboard.writeText(text)`**（需 `permissions.clipboard: true`）：只写剪贴板，不开放读取。
-- **`easydict.vocabulary.add(entry)`**（需 `permissions.vocabulary: true`）：添加生词条目 `{ word, translation?, phonetics?, notes?, sourceLanguage?, targetLanguage? }`。
+- **`easydict.clipboard.writeText(text)`**（仅限用户点击的 Action）：只写剪贴板，不开放读取。
+- **`easydict.vocabulary.add(entry)`**（仅限用户点击的 Action）：添加生词条目 `{ word, translation?, phonetics?, notes?, sourceLanguage?, targetLanguage? }`。
 
 ### 3.9 `easydict.services`
 
@@ -670,10 +668,6 @@ async function* translate(query) {
   "version": "1.0.0",
   "description": "Save looked-up words into isolated plugin storage.",
   "main": "main.js",
-  "permissions": {
-    "storage": true,
-    "ui": true
-  },
   "actions": [
     {
       "id": "save-word",
@@ -722,7 +716,7 @@ async function saveWord(context) {
 | 报错 `require is not defined`（或 `window` / `Buffer` / `fs`） | 沙盒为 JavaScriptCore，不含 Node.js 与 DOM API。请将依赖打包为单个可读 `main.js`，仅使用 `fetch` 与 `easydict.*`。 |
 | 流式翻译不逐字更新或校验失败 | 确认 `services[0].streaming` 为 `true`、入口为 `async function* translate(query)`、调用 `easydict.http.stream(...)`，按换行符缓冲分片并在循环结束后处理残留 `buffer`。 |
 | 请求超时或插件进程被重启 | 同步死循环会触发宿主 watchdog 强杀进程；请始终透传 `signal: query.signal`。`timeoutMs` 默认 `15000` 并钳制在 `1000–60000` ms，但非流式服务与 Action 整次执行上限为 15 秒（仅 `streaming: true` 可达 60 秒）。 |
-| 密钥校验失败或 `getSecret()` 抛错 | `type: "secret"` 禁止设置 `default`。优先使用 `fetch` `auth` 或 `easydict.crypto` 的 `{ secretRef }`；仅在协议确实无法表达时才声明 `allowDirectRead: true` 与 `directReadReason`。 |
+| 密钥校验失败或 `getSecret()` 抛错 | `type: "secret"` 禁止设置 `default`。优先使用 `fetch` `auth` 或 `easydict.crypto` 的 `{ secretRef }`；仅在协议确实无法表达时才声明 `allowDirectRead: true`。 |
 | 报响应体或存储超出配额 | HTTP 响应体与单插件 `easydict.storage` 上限均为 **5 MB**，请精简请求字段并定期清理旧数据。 |
 | `tsc` 报错 `TS6053: File 'easydict.d.ts' not found` | 请将 `main.js` 顶部引用改为 `/// <reference path="../../schema/easydict.d.ts" />`，或在命令行显式传入 `schema/easydict.d.ts`。 |
 | `build-registry.py --check` 报 ID 不匹配 | `plugins/` 下的目录名必须与 `manifest.json` 的 `id` 完全一致，且所有插件 ID 全局唯一。 |

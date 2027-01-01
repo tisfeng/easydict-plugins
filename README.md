@@ -6,6 +6,8 @@ Official and community plugin registry for [Easydict](https://github.com/tisfeng
 
 > **New to plugin development?** Start with the [Plugin Development Guide (`docs/DEVELOPMENT.md`)](./docs/DEVELOPMENT.md) — covers quick start, `manifest.json` reference, runtime JS APIs, 4 copy-paste templates, and troubleshooting.
 
+See [permission migration](./docs/DEVELOPMENT.md#25-permissions) before upgrading. Storage and signing need no flags. Only user-triggered Actions can use interactive APIs.
+
 ## Developer Documentation
 
 - **[Plugin Development Guide](./docs/DEVELOPMENT.md)** ([简体中文](./docs/DEVELOPMENT_CN.md)) — complete beginner-to-PR walkthrough, full API reference, templates, and FAQ
@@ -66,7 +68,7 @@ Validate all plugins without modifying generated artifacts:
 python3 scripts/build-registry.py --check
 ```
 
-Rebuild all `.edictplugin` archives and `registry/registry.json`:
+Build new archives and update the index. Unchanged packages retain their original bytes. Bump the version when contents change.
 
 ```bash
 python3 scripts/build-registry.py

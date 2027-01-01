@@ -31,7 +31,7 @@
 
 ## Review guidelines
 
-- 审查插件时，优先核对**命名空间隔离**（`app.easydict.*` 仅限官方插件，因为 `build-registry.py` 会自动标记 `verified: true`）、**最小权限**（`network`、`secrets` 与扩展布尔权限）和**代码透明度**（可读源码、无混淆、无越权或隐藏请求）。
+- 审查插件时，优先核对**命名空间隔离**（`app.easydict.*` 仅限官方插件，因为 `build-registry.py` 会自动标记 `verified: true`）、**最小权限**（`network`、`services` 与 `secrets.allowDirectRead`）和**代码透明度**（可读源码、无混淆、无越权或隐藏请求）。
 - 审查 `scripts/` 与 `.github/workflows/` 时，优先保持零第三方依赖、与 `schema/manifest.schema.json` 一致、原子写入以及 CI 检查与本地校验入口一致。
 - 自动化校验只覆盖结构、边界与打包完整性，**不替代**针对业务逻辑与恶意行为的人工安全审查。
 

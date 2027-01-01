@@ -6,6 +6,8 @@
 
 > **第一次写插件？** 请直接阅读[插件开发指南（`docs/DEVELOPMENT_CN.md`）](./docs/DEVELOPMENT_CN.md)，包含快速上手、`manifest.json` 速查、运行时 JS API 手册、4 类可直接复制改写的模板及常见问题排查。
 
+升级旧插件时，请先看[权限迁移说明](./docs/DEVELOPMENT_CN.md#25-permissions)。存储和签名无需声明，交互接口仅限用户触发的 Action。
+
 ## 开发文档
 
 - **[插件开发指南](./docs/DEVELOPMENT_CN.md)**（[English](./docs/DEVELOPMENT.md)）—— 零门槛上手流程、完整接口手册、代码模板与 FAQ
@@ -66,7 +68,7 @@ python3 scripts/easydict-plugin.py validate plugins/<plugin-id>
 python3 scripts/build-registry.py --check
 ```
 
-重建所有 `.edictplugin` 归档包与 `registry/registry.json`：
+构建新包并更新索引。同版本包内容一致时保留原始字节，内容有变化须先升版。
 
 ```bash
 python3 scripts/build-registry.py
